@@ -1,0 +1,50 @@
+{
+  "description": "Available Bloomreach Filtering Facets. An AI agent can use these to append filters to specific search queries. They must be submitted as exact key value pairs matching standard Harley-Davidson taxonomy.",
+  "common_facets": {
+    "sizeArray": {
+      "key": "sizeArray",
+      "description": "Product Size",
+      "examples": ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "1W", "2W", "3W"]
+    },
+    "colorFamilyName": {
+      "key": "colorFamilyNames",
+      "description": "Product Color",
+      "examples": ["Black", "Blue", "Green", "Red", "White", "Grey", "Brown", "Orange"]
+    },
+    "primaryCategoryCode": {
+      "key": "primaryCategoryCode",
+      "description": "Primary Category / Department Code",
+      "examples": ["mens-motorcycle-clothes", "womens-motorcycle-clothes", "mens-motorcycle-helmets", "womens-motorcycle-helmets", "motorcycle-parts"]
+    },
+    " Shop By": {
+      "key": "Shop By",
+      "description": "Special categories like Sales and Dealer Exclusives",
+      "examples": ["In Dealer Exclusive", "New Arrival", "Sale", "Best Seller"]
+    },
+    "priceRange": {
+      "key": "priceRange",
+      "description": "Price Range brackets",
+      "examples": ["Under $50", "$50 - $100", "$101 - $200", "Over $200"]
+    },
+    "sleeve length": {
+      "key": "sleeve length",
+      "description": "Sleeve length styling for apparel",
+      "examples": ["Sleeveless", "Short Sleeve", "Long Sleeve"]
+    },
+    "features": {
+      "key": "features",
+      "description": "Apparel specific features",
+      "examples": ["Adjustable Sleeve Cuffs", "Button Front", "Hooded", "Pockets", "Zipper Front"]
+    },
+    "collection": {
+      "key": "collection",
+      "description": "Special H-D collections",
+      "examples": ["Museum", "Willie G. Skull", "120th Anniversary"]
+    },
+    "technology": {
+      "key": "technology",
+      "description": "Features related to cloth fabric/function",
+      "examples": ["Coolmax", "Moisture Wicking"]
+    }
+  }
+}

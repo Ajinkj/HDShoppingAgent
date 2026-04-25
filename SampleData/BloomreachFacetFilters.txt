@@ -1,0 +1,258 @@
+why hiting our search query as before we can also apply filter. when we hit a normal query like helmet in response we recieve facets option also.
+the facets can be passed as query parameters also.
+
+see below for the available facets for a search like blue shirt.:
+
+"facet_counts": {
+        "facet_fields": {
+            "fairing": [],
+            "passengerSeat": [],
+            "seatHeightFacet": [],
+            "footControls": [],
+            "bikeFairingFlag": [],
+            "ridingType": [],
+            "technology": [
+                {
+                    "name": "Coolmax",
+                    "count": 1
+                },
+                {
+                    "name": "Moisture Wicking",
+                    "count": 1
+                }
+            ],
+            "superCategoryCodes": [
+                {
+                    "name": "20-percent-off-sale-womens",
+                    "count": 1
+                },
+                {
+                    "name": "30-percent-off-sale-mens",
+                    "count": 4
+                },
+                {
+                    "name": "30-percent-off-sale-womens",
+                    "count": 3
+                },
+                {
+                    "name": "40-percent-off-sale-mens",
+                    "count": 1
+                },
+                {
+                    "name": "americana",
+                    "count": 4
+                },
+                {
+                    "name": "collections",
+                    "count": 2
+                },
+                {
+                    "name": "dickies-x-harley-davidson",
+                    "count": 2
+                },//like wise all available categories and its corresponding counts will be shown.
+                {
+                    "name": "womens-vintage-inspired-clothing",
+                    "count": 2
+                }
+            ],
+            "primaryCategoryCode| Department": [
+                {
+                    "name": "mens-motorcycle-clothes",
+                    "count": 20
+                },
+                {
+                    "name": "womens-motorcycle-clothes",
+                    "count": 7
+                }
+            ],
+            "primaryCategoryName| Department": [
+                {
+                    "name": "Men's",
+                    "count": 20
+                },
+                {
+                    "name": "Women's",
+                    "count": 7
+                }
+            ],
+            "colorFamilyName|Color": [
+                {
+                    "name": "Black",
+                    "count": 6
+                },
+                {
+                    "name": "Blue",
+                    "count": 22
+                },
+                {
+                    "name": "Green",
+                    "count": 1
+                }
+            ],
+            "rdrs": [],
+            "engineMotor": [],
+            "bikePassengerFlag": [],
+            "waistSize|Waist Size": [],
+            "infotainment": [],
+            "storage": [],
+            "bikeStorageFlag": [],
+            "riderPosition": [],
+            "availableAtBopisDealers|Pickup in Dealer": [
+                {
+                    "name": "0000",
+                    "count": 27
+                },
+                {
+                    "name": "9999",
+                    "count": 13
+                }, like wise all dealer code and corrsponding count of produt avaiable will be given
+                {
+                    "name": "5655",
+                    "count": 1
+                },
+                {
+                    "name": "5667",
+                    "count": 1
+                }
+            ],
+            "sizeArray|Size": [
+                {
+                    "name": "XS",
+                    "count": 1
+                },
+                {
+                    "name": "S",
+                    "count": 15
+                },
+                {
+                    "name": "M",
+                    "count": 16
+                },
+                {
+                    "name": "L",
+                    "count": 17
+                },
+                {
+                    "name": "XL",
+                    "count": 14
+                },
+                {
+                    "name": "2XL",
+                    "count": 16
+                },
+                {
+                    "name": "3XL",
+                    "count": 15
+                },
+                {
+                    "name": "4XL",
+                    "count": 8
+                },
+                {
+                    "name": "5XL",
+                    "count": 5
+                },
+                {
+                    "name": "1W",
+                    "count": 1
+                },
+                {
+                    "name": "2W",
+                    "count": 2
+                },
+                {
+                    "name": "3W",
+                    "count": 3
+                }
+            ],
+            "Shop By": [
+                {
+                    "name": "In Dealer Exclusive",
+                    "count": 14
+                },
+                {
+                    "name": "New Arrival",
+                    "count": 10
+                },
+                {
+                    "name": "Sale",
+                    "count": 8
+                },
+                {
+                    "name": "Best Seller",
+                    "count": 2
+                }
+            ],
+            "priceRange|Price": [
+                {
+                    "name": "$50 - $100",
+                    "count": 17
+                },
+                {
+                    "name": "$101 - $200",
+                    "count": 1
+                },
+                {
+                    "name": "Under $50",
+                    "count": 9
+                }
+            ],
+            "sleeve length": [
+                {
+                    "name": "Sleeveless",
+                    "count": 5
+                },
+                {
+                    "name": "Short Sleeve",
+                    "count": 6
+                },
+                {
+                    "name": "Long Sleeve",
+                    "count": 7
+                }
+            ],
+            "features|Features": [
+                {
+                    "name": "Adjustable Sleeve Cuffs",
+                    "count": 1
+                },
+                {
+                    "name": "Button Front",
+                    "count": 5
+                },
+                {
+                    "name": "Hooded",
+                    "count": 3
+                },
+                {
+                    "name": "Pockets",
+                    "count": 3
+                },
+                {
+                    "name": "Zipper Front",
+                    "count": 1
+                }
+            ],
+            "collection|Collection": [
+                {
+                    "name": "Museum",
+                    "count": 9
+                },
+                {
+                    "name": "Willie G. Skull",
+                    "count": 1
+                }
+            ]
+        },
+        "facet_queries": {},
+        "facet_ranges": {}
+    },
+
+
+
+How this filter we can pass, see below where more than one filter is applied in a single request and learn from it:
+https://www.harley-davidson.com/us/en/search.html?format=json;i=1;locale=en-US;q=blue%20tshirt;sp_cs=UTF-8;x1=colorFamilyNames;q1=Black;x2=technology;q2=Moisture%20Wicking;x3=sizeArray;q3=L;x4=sleeve%20length;q4=Short%20Sleeve;x5=Shop%20By;q5=In%20Dealer%20Exclusive
+
+
+a more simple filter:
+https://www.harley-davidson.com/us/en/search.html?format=json;i=1;locale=en-US;q=blue%20shirt%20for%20men;sp_cs=UTF-8;x1=primaryCategoryCode;q1=mens-motorcycle-clothes

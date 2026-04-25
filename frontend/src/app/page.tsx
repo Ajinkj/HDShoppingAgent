@@ -59,20 +59,24 @@ export default function ChatPage() {
   return (
     <div className="flex flex-col h-screen bg-white">
       {/* Header */}
-      <header className="bg-gray-900 border-b-4 border-orange-500 p-4 flex items-center justify-between shadow-md z-10 shrink-0">
-        <h1 className="text-white font-sans font-bold tracking-wider uppercase text-lg flex items-center gap-2">
-          H-D <span className="text-orange-500 font-light">Commerce Agent</span>
-        </h1>
-        <div className="text-xs text-gray-400 font-mono">POC Phase 1</div>
+      <header className="bg-black/95 backdrop-blur-md border-b border-white/10 p-5 flex items-center justify-between shadow-lg z-10 shrink-0 sticky top-0">
+        <div className="flex items-center gap-3 w-full max-w-4xl mx-auto">
+          <h1 className="text-white font-sans font-black tracking-widest uppercase text-xl flex items-center gap-2 relative">
+            <span className="text-orange-500">H-D</span> AI Agent
+          </h1>
+          <div className="ml-auto flex items-center gap-2 text-xs font-bold text-gray-400 tracking-wider uppercase">
+             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Network Active
+          </div>
+        </div>
       </header>
 
       {/* Chat Area */}
       <main className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col gap-6 hide-scrollbar relative">
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center text-gray-500 max-w-lg mx-auto">
-            <div className="bg-gray-100 p-6 rounded-sm border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2 uppercase tracking-wide">Ready to search</h2>
-              <p className="text-sm">Describe the motorcycle, gear, or parts you're looking for. Example: <br/><br/><i>"Show me open face helmets"</i></p>
+          <div className="flex flex-col items-center justify-center h-full text-center text-gray-400 max-w-lg mx-auto">
+            <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-xl shadow-gray-100/50 transform hover:scale-105 transition-all duration-500">
+              <h2 className="text-2xl font-black text-gray-900 mb-3 uppercase tracking-wider">Start Your Engine</h2>
+              <p className="text-sm font-medium text-gray-500 leading-relaxed">Need help finding the right gear or parts? Let's hit the road. <br/><br/><span className="italic">"Find me a lightweight helmet"</span></p>
             </div>
           </div>
         )}
@@ -84,10 +88,10 @@ export default function ChatPage() {
               ${msg.role === 'user' ? 'items-end' : 'items-start w-full sm:w-11/12 md:w-10/12'}
             `}>
               <div className={`
-                p-4 rounded-sm shadow-sm
-                ${msg.role === 'user' ? 'bg-gray-900 text-white ml-12' : 'bg-gray-100 text-gray-900 border border-gray-200 w-full'}
+                p-5 shadow-sm 
+                ${msg.role === 'user' ? 'bg-orange-500 text-white ml-12 rounded-2xl rounded-tr-sm' : 'bg-white text-gray-900 border border-gray-100 rounded-2xl rounded-tl-sm w-full'}
               `}>
-                <p className="font-sans leading-relaxed text-sm md:text-base whitespace-pre-wrap">
+                <p className="font-sans leading-relaxed text-sm md:text-base whitespace-pre-wrap font-medium">
                   {msg.text}
                 </p>
                 {msg.products && msg.products.length > 0 && (
@@ -109,26 +113,26 @@ export default function ChatPage() {
       </main>
 
       {/* Input Area */}
-      <div className="bg-white border-t border-gray-200 p-4 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+      <div className="bg-white border-t border-gray-100 p-4 shrink-0 shadow-2xl relative z-20">
         <div className="max-w-4xl mx-auto">
-          <form onSubmit={handleSubmit} className="flex gap-2">
+          <form onSubmit={handleSubmit} className="flex gap-3">
             <input 
               type="text" 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Searching for riding gear..."
-              className="flex-1 border-2 border-gray-200 p-3 rounded-sm font-sans focus:outline-none focus:border-gray-900 transition-colors"
+              className="flex-1 border border-gray-200 bg-gray-50 p-4 rounded-xl font-sans focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"
             />
             <button 
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="bg-orange-500 hover:bg-orange-600 text-white p-3 px-6 rounded-sm flex items-center gap-2 justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-bold tracking-wide uppercase text-sm"
+              className="bg-black hover:bg-gray-800 text-white px-8 rounded-xl flex items-center gap-2 justify-center transition-all disabled:opacity-50 disabled:cursor-not-allowed font-bold tracking-wider uppercase text-sm"
             >
               Send <Send size={18} />
             </button>
           </form>
-          <div className="text-center mt-3 text-xs text-gray-400 font-sans tracking-wide">
-             Proof of Concept • Powered by actual Live Site JSON intercept APIs
+          <div className="text-center mt-3 text-[10px] text-gray-400 font-sans tracking-widest uppercase font-bold">
+             Authorized Harley-Davidson Commerce Access
           </div>
         </div>
       </div>
