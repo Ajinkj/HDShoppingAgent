@@ -8,18 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from playwright.async_api import async_playwright, Browser, Playwright
 
-# Provide a fallback for missing OpenAI API key locally so the import doesn't crash entirely.
-if "OPENAI_API_KEY" not in os.environ:
-    os.environ["OPENAI_API_KEY"] = "sk-placeholder"
-
-try:
-    from langchain_openai import ChatOpenAI
-    from langchain_core.messages import SystemMessage, HumanMessage, BaseMessage
-    from langgraph.prebuilt import create_react_agent
-    from langchain_core.tools import tool
-except ImportError:
-    pass
-
 # --- Playwright Singleton Setup ---
 playwright_instance: Optional[Playwright] = None
 browser_instance: Optional[Browser] = None
@@ -51,7 +39,7 @@ app.add_middleware(
 
 # --- State & Data Models ---
 # In-memory Session Management
-SESSION_STORE: Dict[str, List[BaseMessage]] = {}
+SESSION_STORE: Dict[str, List[dict]] = {}
 
 class ChatRequest(BaseModel):
     message: str
@@ -69,11 +57,10 @@ class ChatResponse(BaseModel):
     products: List[ProductResponse] = []
 
 # --- Tool Definition ---
-@tool
-async def search_harley_davidson(query: str) -> str:
+async def search_harley_davidson(query: str) -> List[dict]:
     """Intercepts live search data from Harley Davidson website for products matching the query."""
     if not browser_instance:
-        return json.dumps({"error": "Browser not initialized yet."})
+        return []
 
     context = await browser_instance.new_context()
     page = await context.new_page()
@@ -103,6 +90,7 @@ async def search_harley_davidson(query: str) -> str:
     page.on("response", handle_response)
     
     try:
+        # Use query directly for now as simple stub since we turned off the AI for this phase
         url = f"https://www.harley-davidson.com/us/en/search.html?q={query}"
         asyncio.create_task(page.goto(url, wait_until="networkidle"))
         
@@ -115,51 +103,24 @@ async def search_harley_davidson(query: str) -> str:
     finally:
         await context.close()
 
-    return json.dumps(extracted_products)
-
-# LangChain Setup
-try:
-    llm = ChatOpenAI(model="gpt-4o", temperature=0)
-    agent_executor = create_react_agent(llm, [search_harley_davidson])
-except Exception as e:
-    print(f"Error setting up LangChain Agent: {e}. Provide an OPENAI_API_KEY environment variable.")
-    agent_executor = None
+    return extracted_products
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(req: ChatRequest):
-    if not agent_executor:
-        raise HTTPException(status_code=500, detail="LangChain Agent not setup.")
+    # Initialize history
+    if req.session_id not in SESSION_STORE:
+        SESSION_STORE[req.session_id] = []
+        
+    SESSION_STORE[req.session_id].append({"role": "user", "message": req.message})
 
-    # Retrieve or Initialize Session History
-    messages = SESSION_STORE.get(req.session_id, [
-        SystemMessage(content="You are a helpful Harley-Davidson assistant. You help people find motorcycles, gear, and parts by using the search_harley_davidson tool. Provide a brief friendly response about the items. If you cannot find what they want, say so.")
-    ])
+    # Since AI is reserved for Phase 2, we directly query the site using the raw text
+    products = await search_harley_davidson(req.message)
     
-    messages.append(HumanMessage(content=req.message))
-    
-    try:
-        response_state = await agent_executor.ainvoke({"messages": messages})
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-         
-    final_messages = response_state["messages"]
-    SESSION_STORE[req.session_id] = final_messages
-    
-    final_ai_msg = final_messages[-1].content
-    
-    # Try to extract products if the tool was called in this recent interaction
-    extracted_products = []
-    # Walk backward from the end looking for the most recent tool call
-    for msg in reversed(final_messages):
-        if isinstance(msg, HumanMessage):
-             break # Reached the message we just sent, stop looking further back
-        if hasattr(msg, "type") and msg.type == "tool":
-            try:
-                 data = json.loads(msg.content)
-                 if isinstance(data, list):
-                     extracted_products = data
-            except Exception:
-                 pass
-            break
+    if len(products) > 0:
+        bot_response = f"Here are some items I found for '{req.message}':"
+    else:
+        bot_response = f"I couldn't find any items matching '{req.message}'. Please try another search term!"
+        
+    SESSION_STORE[req.session_id].append({"role": "agent", "message": bot_response})
 
-    return ChatResponse(response=final_ai_msg, products=extracted_products)
+    return ChatResponse(response=bot_response, products=products)

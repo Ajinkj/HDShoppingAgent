@@ -1,8 +1,5 @@
 fastapi
 uvicorn
 playwright
-langchain
-langgraph
-langchain-openai
 pydantic
 python-dotenv
