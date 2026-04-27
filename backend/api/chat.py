@@ -61,14 +61,19 @@ async def chat_endpoint(req: ChatRequest):
 
         last_message = result["messages"][-1]
         bot_response = last_message.content
-        products = last_message.additional_kwargs.get("products", [])
+
+        # Products are stored in state['last_products'] by search_node
+        raw_products = result.get("last_products") or []
+        products = raw_products[:6]  # cap at 6
+
+        # cart_updated flag from finalizer
         cart_updated = last_message.additional_kwargs.get("cart_updated", False)
 
         return ChatResponse(response=bot_response, products=products, cart_updated=cart_updated)
     except Exception as e:
         import traceback
-        print(f"Graph execution error: {e}\n{traceback.format_exc()}")
-        return ChatResponse(response="I'm having trouble right now. Could you try again?", products=[])
+        print(f"[chat_endpoint] Graph execution error: {e}\n{traceback.format_exc()}")
+        return ChatResponse(response="I'm having trouble right now. Please try again!", products=[])
 
 @router.post("/search", response_model=SearchResponse)
 async def structured_search_endpoint(req: StructuredSearchRequest):
