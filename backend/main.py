@@ -8,7 +8,7 @@ if sys.platform == 'win32':
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from core.browser import lifespan
-from api import chat, product
+from api import chat, product, cart
 
 app = FastAPI(lifespan=lifespan)
 
@@ -22,3 +22,4 @@ app.add_middleware(
 
 app.include_router(chat.router)
 app.include_router(product.router)
+app.include_router(cart.router)

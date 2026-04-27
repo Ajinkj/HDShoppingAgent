@@ -1,14 +1,17 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Loader2 } from 'lucide-react';
+import { Send, Loader2, ShoppingCart } from 'lucide-react';
 import ProductCarousel from '@/components/ProductCarousel';
+import CartModal from '@/components/CartModal';
 
 export default function ChatPage() {
   const [sessionId, setSessionId] = useState<string>('');
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'agent'; text: string; products?: any[] }>>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -19,6 +22,39 @@ export default function ChatPage() {
     }
     setSessionId(sid);
   }, []);
+
+  const fetchCartCount = async () => {
+    if (!sessionId) return;
+    try {
+      const res = await fetch(`http://localhost:8000/cart/${sessionId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setCartCount(data.items?.length || 0);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    if (sessionId) {
+      fetchCartCount();
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    const handleCartUpdate = () => {
+      fetchCartCount();
+    };
+    const handleOpenCart = () => setIsCartOpen(true);
+    
+    window.addEventListener('cartUpdated', handleCartUpdate);
+    window.addEventListener('openCart', handleOpenCart);
+    return () => {
+      window.removeEventListener('cartUpdated', handleCartUpdate);
+      window.removeEventListener('openCart', handleOpenCart);
+    };
+  }, [sessionId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -60,12 +96,25 @@ export default function ChatPage() {
     <div className="flex flex-col h-screen bg-white">
       {/* Header */}
       <header className="bg-black/95 backdrop-blur-md border-b border-white/10 p-5 flex items-center justify-between shadow-lg z-10 shrink-0 sticky top-0">
-        <div className="flex items-center gap-3 w-full max-w-4xl mx-auto">
-          <h1 className="text-white font-sans font-black tracking-widest uppercase text-xl flex items-center gap-2 relative">
+        <div className="flex items-center gap-3 w-full max-w-4xl mx-auto relative">
+          <h1 className="text-white font-sans font-black tracking-widest uppercase text-xl flex items-center gap-2">
             <span className="text-orange-500">H-D</span> AI Agent
           </h1>
-          <div className="ml-auto flex items-center gap-2 text-xs font-bold text-gray-400 tracking-wider uppercase">
-             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Network Active
+          <div className="ml-auto flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-gray-400 tracking-wider uppercase">
+               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Network Active
+            </div>
+            <button 
+              onClick={() => setIsCartOpen(true)}
+              className="p-2 text-white hover:text-orange-500 transition-colors relative"
+            >
+              <ShoppingCart size={24} />
+              {cartCount > 0 && (
+                <span className="absolute 0 top-0 right-0 -mt-1 -mr-1 flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </header>
@@ -136,6 +185,10 @@ export default function ChatPage() {
           </div>
         </div>
       </div>
+      
+      {isCartOpen && sessionId && (
+        <CartModal sessionId={sessionId} onClose={() => setIsCartOpen(false)} />
+      )}
     </div>
   );
 }

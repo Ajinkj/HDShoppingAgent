@@ -33,6 +33,53 @@ export default function ProductDetailsModal({ baseProductCode, onClose }: Produc
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [deliveryOption, setDeliveryOption] = useState<string>('Standard Delivery (3-5 Business Days)');
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [addSuccess, setAddSuccess] = useState(false);
+
+  const handleAddToCart = async () => {
+    const sessionId = sessionStorage.getItem('hd_session_id');
+    const isSizeRequired = availableSizes.length > 0;
+    if (!sessionId || (isSizeRequired && !selectedSize) || !details) return;
+    
+    setIsAddingToCart(true);
+    setAddSuccess(false);
+
+    try {
+      const activeVariant = variants.find(v => v.size === selectedSize) || variants[0];
+      let img = (activeVariant as any)?.thumbnailUrl;
+      if (img?.startsWith('//')) img = `https:${img}`;
+      else if (img?.startsWith('/')) img = `https://www.harley-davidson.com${img}`;
+
+      const res = await fetch('http://localhost:8000/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: sessionId,
+          product_code: baseProductCode,
+          name: details.name,
+          size: selectedSize || 'N/A',
+          delivery_option: deliveryOption,
+          price_formatted: details.priceFormatted,
+          image_url: img
+        })
+      });
+
+      if (!res.ok) throw new Error('Failed to add to cart');
+      
+      setAddSuccess(true);
+      window.dispatchEvent(new Event('cartUpdated'));
+      setTimeout(() => {
+        setAddSuccess(false);
+        onClose();
+        window.dispatchEvent(new Event('openCart'));
+      }, 500);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
 
   useEffect(() => {
     const fetchDetails = async () => {
@@ -53,6 +100,28 @@ export default function ProductDetailsModal({ baseProductCode, onClose }: Produc
 
   // Deduplicate sizes for display
   const availableSizes = Array.from(new Set(variants.map(v => v.size))).filter(Boolean);
+  
+  const activeVariant = selectedSize ? variants.find(v => v.size === selectedSize) : variants[0];
+  const availableDeliveryOptions = (() => {
+    const methods = new Set<string>();
+    const source = (activeVariant as any)?.availableActions?.shippingMethodTypes || (details as any)?.availableActions?.shippingMethodTypes;
+    if (source && Array.isArray(source)) {
+      source.forEach(m => {
+        if (m === 'SHIP_TO_DEALER') methods.add('Ship to dealer');
+        else if (m === 'SHIP_TO_HOME') methods.add('Ship to home');
+        else if (m === 'BOPIS') methods.add('Pick up at dealer');
+        else methods.add(m);
+      });
+    }
+    if (methods.size > 0) return Array.from(methods);
+    return ['Standard Delivery (3-5 Business Days)', 'Express Delivery (1-2 Business Days)'];
+  })();
+
+  useEffect(() => {
+    if (availableDeliveryOptions.length > 0 && !availableDeliveryOptions.includes(deliveryOption)) {
+      setDeliveryOption(availableDeliveryOptions[0]);
+    }
+  }, [availableDeliveryOptions, deliveryOption]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -77,7 +146,6 @@ export default function ProductDetailsModal({ baseProductCode, onClose }: Produc
               {/* Image Section */}
               <div className="w-full md:w-1/2 flex justify-center items-center bg-gray-50 rounded-lg p-6 min-h-[300px]">
                 {(() => {
-                  const activeVariant = selectedSize ? variants.find(v => v.size === selectedSize) : variants[0];
                   let img = (activeVariant as any)?.thumbnailUrl;
                   if (img?.startsWith('//')) img = `https:${img}`;
                   else if (img?.startsWith('/')) img = `https://www.harley-davidson.com${img}`;
@@ -137,6 +205,18 @@ export default function ProductDetailsModal({ baseProductCode, onClose }: Produc
                   </div>
                 </div>
               )}
+              
+              <div className="mt-2">
+                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Delivery Option</h3>
+                <div className="flex flex-col gap-2">
+                  {availableDeliveryOptions.map(opt => (
+                    <label key={opt} className={`flex items-center gap-3 p-3 border rounded cursor-pointer transition-all ${deliveryOption === opt ? 'border-orange-500 bg-orange-50/10 ring-1 ring-orange-500' : 'border-gray-200 hover:border-gray-300 bg-white'}`}>
+                      <input type="radio" name="delivery" value={opt} checked={deliveryOption === opt} onChange={() => setDeliveryOption(opt)} className="text-orange-500 focus:ring-orange-500 w-4 h-4" />
+                      <span className="text-sm font-medium text-gray-900">{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
 
               {details?.estimatedShippingTime && (
                 <div className="bg-orange-50 bg-opacity-50 border border-orange-100 rounded-lg p-4 flex items-start gap-3">
@@ -155,13 +235,14 @@ export default function ProductDetailsModal({ baseProductCode, onClose }: Produc
         {!loading && !error && (
           <div className="p-5 border-t border-gray-100 flex gap-3 bg-white">
             <button 
-              disabled={!selectedSize}
+              onClick={handleAddToCart}
+              disabled={(availableSizes.length > 0 && !selectedSize) || isAddingToCart || addSuccess}
               className={`
-                flex-1 font-bold uppercase tracking-wider py-4 rounded transition-all transform
-                ${selectedSize ? 'bg-black hover:bg-gray-900 text-white active:scale-[0.98]' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}
+                flex-1 font-bold uppercase tracking-wider py-4 rounded transition-all transform flex justify-center items-center gap-2
+                ${addSuccess ? 'bg-green-500 text-white' : (availableSizes.length === 0 || selectedSize) ? 'bg-black hover:bg-gray-900 text-white active:scale-[0.98]' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}
               `}
             >
-              {selectedSize ? 'Add to Cart' : 'Select a Size'}
+              {addSuccess ? 'Added to Cart ✓' : isAddingToCart ? <Loader2 className="animate-spin" size={20} /> : (availableSizes.length === 0 || selectedSize) ? 'Add to Cart' : 'Select a Size'}
             </button>
             <a 
               href={`https://www.harley-davidson.com/us/en/shop/p/${baseProductCode}`} 
