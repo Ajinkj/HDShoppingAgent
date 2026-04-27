@@ -10,7 +10,12 @@ interface Product {
   primaryThumbnailUrl?: string;
 }
 
-export default function ProductCarousel({ products }: { products: Product[] }) {
+interface ProductCarouselProps {
+  products: Product[];
+  onSelectProduct?: (code: string, title: string) => void;
+}
+
+export default function ProductCarousel({ products, onSelectProduct }: ProductCarouselProps) {
   const [visibleCount, setVisibleCount] = useState(5);
 
   if (!products || products.length === 0) return null;
@@ -23,7 +28,7 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
       <div className="flex gap-4 overflow-x-auto pb-4 snap-x pr-4" style={{scrollbarWidth: 'thin'}}>
         {visibleProducts.map((p, i) => (
           <div key={p.baseProductCode || i} className="snap-start flex-shrink-0">
-             <ProductCard {...p} />
+             <ProductCard {...p} onSelectProduct={onSelectProduct} />
           </div>
         ))}
         

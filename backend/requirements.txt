@@ -3,3 +3,5 @@ uvicorn
 playwright
 pydantic
 python-dotenv
+langgraph
+langchain-google-genai

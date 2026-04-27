@@ -21,6 +21,7 @@ class ProductResponse(BaseModel):
 class ChatResponse(BaseModel):
     response: str
     products: List[ProductResponse] = []
+    cart_updated: bool = False
     
 class StructuredSearchRequest(BaseModel):
     query: str
@@ -30,22 +31,44 @@ class SearchResponse(BaseModel):
     products: List[ProductResponse] = []
     facets: Dict[str, Any] = {}
 
+from ai_agent.graph import app
+from langchain_core.messages import HumanMessage
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(req: ChatRequest):
-    if req.session_id not in SESSION_STORE:
-        SESSION_STORE[req.session_id] = []
-        
-    SESSION_STORE[req.session_id].append({"role": "user", "message": req.message})
-    search_data = await search_products(req.message)
-    products = search_data.get("products", [])
+    config = {"configurable": {"thread_id": req.session_id}}
     
-    if len(products) > 0:
-        bot_response = f"Here are some items I found for '{req.message}':"
-    else:
-        bot_response = f"I couldn't find any items matching '{req.message}'. Please try another search term!"
-        
-    SESSION_STORE[req.session_id].append({"role": "agent", "message": bot_response})
-    return ChatResponse(response=bot_response, products=products)
+    # Allow the frontend to pass a selected product code in the message
+    # Format: "__SELECT_PRODUCT__:<code>" is a special signal
+    selected_product_code = None
+    message_text = req.message
+    if req.message.startswith("__SELECT_PRODUCT__:"):
+        selected_product_code = req.message.split(":", 1)[1].strip()
+        message_text = f"I'd like this product (code: {selected_product_code})"
+
+    input_state: dict = {
+        "messages": [HumanMessage(content=message_text)],
+        "session_id": req.session_id,
+    }
+    if selected_product_code:
+        input_state["selected_product_code"] = selected_product_code
+        input_state["intent"] = "finalizing"
+        input_state["missing_info"] = ["size", "delivery_option", "confirmation"]
+        input_state["collected_info"] = {}
+
+    try:
+        result = await app.ainvoke(input_state, config=config)
+
+        last_message = result["messages"][-1]
+        bot_response = last_message.content
+        products = last_message.additional_kwargs.get("products", [])
+        cart_updated = last_message.additional_kwargs.get("cart_updated", False)
+
+        return ChatResponse(response=bot_response, products=products, cart_updated=cart_updated)
+    except Exception as e:
+        import traceback
+        print(f"Graph execution error: {e}\n{traceback.format_exc()}")
+        return ChatResponse(response="I'm having trouble right now. Could you try again?", products=[])
 
 @router.post("/search", response_model=SearchResponse)
 async def structured_search_endpoint(req: StructuredSearchRequest):

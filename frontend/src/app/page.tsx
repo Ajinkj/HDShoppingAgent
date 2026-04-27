@@ -60,6 +60,31 @@ export default function ChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  const handleProductSelect = async (code: string, title: string) => {
+    if (!sessionId || isLoading) return;
+    const userMsg = `I'd like the ${title} (code: ${code})`;
+    setMessages(prev => [...prev, { role: 'user', text: userMsg }]);
+    setIsLoading(true);
+    try {
+      const res = await fetch('http://localhost:8000/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: `__SELECT_PRODUCT__:${code}`, session_id: sessionId })
+      });
+      if (!res.ok) throw new Error('API Error');
+      const data = await res.json();
+      setMessages(prev => [...prev, { role: 'agent', text: data.response, products: data.products }]);
+      if (data.cart_updated) {
+        window.dispatchEvent(new Event('cartUpdated'));
+      }
+    } catch (err) {
+      console.error(err);
+      setMessages(prev => [...prev, { role: 'agent', text: 'Error connecting to agent backend.' }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || !sessionId || isLoading) return;
@@ -84,6 +109,9 @@ export default function ChatPage() {
         text: data.response,
         products: data.products 
       }]);
+      if (data.cart_updated) {
+        window.dispatchEvent(new Event('cartUpdated'));
+      }
     } catch (err) {
       console.error(err);
       setMessages(prev => [...prev, { role: 'agent', text: "Error connecting to Harley-Davidson Agent backend. Is it running on port 8000?" }]);
@@ -144,7 +172,7 @@ export default function ChatPage() {
                   {msg.text}
                 </p>
                 {msg.products && msg.products.length > 0 && (
-                  <ProductCarousel products={msg.products} />
+                  <ProductCarousel products={msg.products} onSelectProduct={handleProductSelect} />
                 )}
               </div>
             </div>

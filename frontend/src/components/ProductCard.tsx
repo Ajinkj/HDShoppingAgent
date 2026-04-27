@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, CheckCircle } from 'lucide-react';
 import ProductDetailsModal from './ProductDetailsModal';
 
 interface ProductCardProps {
@@ -8,6 +8,7 @@ interface ProductCardProps {
   title?: string;
   priceFormatted?: string;
   primaryThumbnailUrl?: string;
+  onSelectProduct?: (code: string, title: string) => void;
 }
 
 export default function ProductCard({
@@ -15,7 +16,8 @@ export default function ProductCard({
   pid,
   title,
   priceFormatted,
-  primaryThumbnailUrl
+  primaryThumbnailUrl,
+  onSelectProduct
 }: ProductCardProps) {
   const [showModal, setShowModal] = useState(false);
 
@@ -23,7 +25,6 @@ export default function ProductCard({
     setShowModal(true);
   };
 
-  // Ensure URLs starting with / or // get prefixed correctly
   let imageSrc = primaryThumbnailUrl;
   if (imageSrc?.startsWith('//')) {
     imageSrc = `https:${imageSrc}`;
@@ -59,10 +60,18 @@ export default function ProductCard({
             <span className="text-orange-500 font-black tracking-tight text-lg">
               {priceFormatted || "View Details"}
             </span>
-            <button className="text-gray-300 hover:text-orange-500 transition-colors transform hover:scale-110">
+            <button className="text-gray-300 hover:text-orange-500 transition-colors transform hover:scale-110" onClick={(e) => e.stopPropagation()}>
                <ExternalLink size={18} />
             </button>
           </div>
+          {onSelectProduct && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onSelectProduct(baseProductCode, title || baseProductCode); }}
+              className="mt-3 w-full flex items-center justify-center gap-2 py-2 px-3 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold uppercase tracking-wider rounded transition-all active:scale-95"
+            >
+              <CheckCircle size={14} /> Select This
+            </button>
+          )}
         </div>
       </div>
       
